@@ -1,0 +1,55 @@
+membership.settings:
+  path: '/admin/config/system/membership'
+  defaults:
+    _form: '\Drupal\membership\Form\MembershipSettingsForm'
+    _title: 'Membership Settings'
+  requirements:
+    _permission: 'administer membership settings'
+
+membership.payment.add:
+  path: '/admin/people/membership-payments/add'
+  defaults:
+    _entity_form: 'membership_payment.add'
+    _title: 'Add Membership Payment'
+  requirements:
+    _permission: 'administer membership payments'
+
+#   for managing payment creation
+membership.subscribe:
+  path: '/membership/subscribe'
+  defaults:
+    _controller: '\Drupal\membership\Controller\MembershipController::subscribePage'
+    _title: 'Subscribe to Membership'
+  requirements:
+    _permission: 'access content'
+
+membership.create_checkout:
+  path: '/membership/create-checkout/{price_id}'
+  defaults:
+    _controller: '\Drupal\membership\Controller\MembershipController::createCheckout'
+  requirements:
+    _permission: 'access content'
+    
+membership.success:
+  path: '/membership/success'
+  defaults:
+    _controller: '\Drupal\membership\Controller\MembershipController::success'
+    _title: 'Payment Successful'
+  requirements:
+    _permission: 'access content'
+
+membership.cancel:
+  path: '/membership/cancel'
+  defaults:
+    _controller: '\Drupal\membership\Controller\MembershipController::cancel'
+    _title: 'Payment Cancelled'
+  requirements:
+    _permission: 'access content'
+    
+membership.stripe_webhook:
+  path: '/stripe/webhook'
+  defaults:
+    _controller: '\Drupal\membership\Controller\StripeWebhookController::handleWebhook'
+    _title: 'Stripe Webhook'
+  requirements:
+    _access: 'TRUE'

@@ -1,0 +1,8 @@
+<div class="membership-info">
+  {% if latest_payment %}
+    <p>Your membership is active until {{ latest_payment.paid_through.value|date('F j, Y') }}</p>
+  {% else %}
+    <p>You are not an active member.</p>
+    <a href="/membership/subscribe" class="button">Subscribe Now</a>
+  {% endif %}
+</div>

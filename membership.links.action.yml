@@ -1,0 +1,6 @@
+membership.payment.add_action:
+  route_name: membership.payment.add
+  title: 'Add Membership Payment'
+  appears_on:
+    - entity.membership_payment.collection
+  weight: 10

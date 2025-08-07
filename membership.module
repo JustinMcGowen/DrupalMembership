@@ -1,0 +1,24 @@
+<?php
+
+function membership_cron() {
+  try {
+    \Drupal::service('membership.role_sync')->updateUserRoles();
+  }
+  catch (\Exception $e) {
+    \Drupal::logger('membership')->error('Role sync failed during cron: @message', ['@message' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function membership_theme($existing, $type, $theme, $path) {
+  return [
+    'membership_info_block' => [
+      'variables' => [
+        'latest_payment' => NULL,
+        'attached' => NULL,
+      ],
+    ],
+  ];
+}

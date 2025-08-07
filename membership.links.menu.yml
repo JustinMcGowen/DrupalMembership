@@ -1,6 +1,13 @@
-﻿membership.payment.collection:
+membership.payment.collection:
   title: 'Membership payments'
-  description: 'View and manage membership payments.'
   route_name: entity.membership_payment.collection
-  parent: system.admin_people
+  description: 'View and manage membership payments.'
+  parent: entity.user.collection
+  weight: 99
+  
+membership.settings.link:
+  title: 'Membership settings'
+  route_name: membership.settings
+  description: 'View and manage membership payments.'
+  parent: system.admin_config_system
   weight: 20

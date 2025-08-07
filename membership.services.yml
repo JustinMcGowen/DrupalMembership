@@ -1,0 +1,8 @@
+services:
+  membership.stripe_service:
+    class: Drupal\membership\Service\StripeSetupService
+    arguments: ['@config.factory']
+  membership.role_sync:
+    class: Drupal\membership\Service\RoleSyncService
+  membership.price_role_mapping_parser:
+    class: Drupal\membership\Service\PriceRoleMappingParser

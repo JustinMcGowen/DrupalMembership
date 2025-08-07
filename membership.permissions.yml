@@ -1,3 +1,6 @@
-﻿membership payments:
+administer membership payments:
   title: 'Membership payments'
   description: 'Manage and view membership payment records.'
+administer membership settings:
+  title: 'Membership settings'
+  description: 'Manage stripe setup.'

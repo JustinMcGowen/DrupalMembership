@@ -1,8 +1,9 @@
-﻿name: Membership
+name: Membership
 type: module
 description: Memberships via Stripe; payments + roles + expiry.
 core_version_requirement: ^10 || ^11
 package: Custom
-#dependencies:
-#  - drupal:user
-#  - drupal:system
+dependencies:
+  - drupal:user
+  - stripe
+  - drupal:system
