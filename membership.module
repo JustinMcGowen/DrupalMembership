@@ -17,6 +17,10 @@ function membership_theme($existing, $type, $theme, $path) {
     'membership_info_block' => [
       'variables' => [
         'latest_payment' => NULL,
+        'membership_status' => NULL,
+        'product_type' => NULL,
+        'paid_through' => NULL,
+        'next_payment_date' => NULL,
         'attached' => NULL,
       ],
     ],

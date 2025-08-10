@@ -28,6 +28,14 @@ class PaymentListBuilder extends EntityListBuilder {
    */
   public function buildRow(EntityInterface $entity): array {
     /** @var \Drupal\membership\Entity\Payment $entity */
+    
+    $short_date = \Drupal::entityTypeManager()
+      ->getStorage('date_format')
+      ->load('short_date');
+    
+    $date_format = $short_date ? 'short_date' : 'short';
+    
+    
     $row['id'] = $entity->id();
 
     $account = $entity->get('user_id')->entity;
@@ -38,7 +46,7 @@ class PaymentListBuilder extends EntityListBuilder {
     $row['amount'] = $entity->get('amount')->value ?: '0.00';
 
     $row['payment_timestamp'] = \Drupal::service('date.formatter')->format($entity->get('payment_timestamp')->value, 'short');
-    $row['paid_through'] = \Drupal::service('date.formatter')->format($entity->get('paid_through')->value, 'short');
+    $row['paid_through'] = \Drupal::service('date.formatter')->format($entity->get('paid_through')->date->getTimestamp(), $date_format);
 
     return $row + parent::buildRow($entity);
   }

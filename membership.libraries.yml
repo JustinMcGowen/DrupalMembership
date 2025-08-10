@@ -1,0 +1,5 @@
+membership_info_block:
+  version: 2.x
+  css:
+    component:
+      css/components/membership-info-block.css: {}

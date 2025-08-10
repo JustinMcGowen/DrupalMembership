@@ -1,8 +1,41 @@
-<div class="membership-info">
-  {% if latest_payment %}
-    <p>Your membership is active until {{ latest_payment.paid_through.value|date('F j, Y') }}</p>
-  {% else %}
-    <p>You are not an active member.</p>
-    <a href="/membership/subscribe" class="button">Subscribe Now</a>
+{% do attach_library('membership/membership_info_block') %}
+<div class="membership-block {{ status }}">
+  {% if membership_status == 'active' %}
+    <div class="membership-header">
+      <strong>Membership: active</strong>
+      <div class="membership-links">
+        <a href="/update" style="display:none;">Update Billing</a>
+        <a href="/cancel" style="display:none;">Cancel</a>
+      </div>
+    </div>
+    {# <p><strong>Type:</strong> {{ product_type }}</p> #}
+    <p><strong>Paid Through:</strong> {{ paid_through }}</p>
+    <p><strong>Next Payment Date:</strong> {{ next_payment_date }}</p>
+
+  {% elseif membership_status == 'none' %}
+    <div class="membership-header">
+      <strong>Membership: inactive</strong>
+      <div class="membership-links">
+        <a href="/membership/subscribe">Become a Member</a>
+      </div>
+    </div>
+    <p>Become a member with Bozeman Investor Club. We are an involved group encouraging and taking action to help pursue financial goals. Member benefits include:</p>
+    <ul>
+      <li>Attending Meetings</li>
+      <li>Participating in our internal deals marketplace</li>
+      <li>Networking opportunities</li>
+    </ul>
+    <small><em>*If you have a current membership through PayPal, it may not show yet until you renew</em></small>
+
+  {% elseif membership_status == 'expired' %}
+    <div class="membership-header">
+      <strong>Membership: <span class="expired">expired</span></strong>
+      <div class="membership-links">
+        <a href="/update" style="display:none;">Update Billing</a>
+        <a href="/cancel" style="display:none;">Cancel</a>
+      </div>
+    </div>
+    <p>Your membership expired on <strong>{{ paid_through }}</strong>. Please update your billing method to renew your membership for this year or reach out to an officer to cancel your membership.</p>
+
   {% endif %}
 </div>

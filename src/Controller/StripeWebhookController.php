@@ -82,7 +82,7 @@ class StripeWebhookController extends ControllerBase {
         'amount' => $session->amount_total / 100, // Stripe amounts are in cents.
         'currency' => $session->currency,
         'payment_timestamp' => \Drupal::time()->getRequestTime(),
-        'paid_through' => strtotime('+1 year'), // Example logic: 1-year membership.
+        'paid_through' => date('Y-m-d', strtotime('+1 year')), // Example logic: 1-year membership.
         'subscription_id' => $subscription_id,
         'payment_intent_id' => $payment_intent_id,
         'notes' => '',

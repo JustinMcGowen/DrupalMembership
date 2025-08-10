@@ -24,11 +24,6 @@ class MembershipController extends ControllerBase {
   }
 
   public function subscribePage() {
-    // Replace with your actual Stripe Price IDs
-//     $price_options = [
-//       'single' => 'price_1RsRhhP0gaZti4XCu0Zg3ppC',
-//       'couple' => 'price_1RsRi1P0gaZti4XCcd0utykM',
-//     ];
     $config = \Drupal::config('membership.settings');
     $parser = \Drupal::service('membership.price_role_mapping_parser');
     $price_map = $parser->parse($config->get('price_role_map'));

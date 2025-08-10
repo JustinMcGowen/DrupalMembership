@@ -20,7 +20,7 @@ class MembershipSettingsForm extends ConfigFormBase {
     $config = $this->config('membership.settings');
 
     $form['price_role_map'] = [
-      '#type' => 'textarea',S
+      '#type' => 'textarea',
       '#title' => $this->t('Price ID to Role Mapping (CLEAR CACHE AFTER UPDATING)'),
       '#default_value' => $config->get('price_role_map') ?? '',
       '#description' => $this->t('Enter one mapping per line in the format: <code>price_abc123|authenticated</code>'),
