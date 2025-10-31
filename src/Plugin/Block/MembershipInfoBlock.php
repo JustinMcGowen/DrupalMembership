@@ -50,8 +50,10 @@ class MembershipInfoBlock extends BlockBase {
   
       if ($paid_through_date >= $today) {
         $membership_status = 'active';
-      } else {
+      } elseif ($latest_payment->get('method')->value == 'stripe'){
         $membership_status = 'expired';
+      } else {
+        $membership_status = 'cash_expired'; //user paid most recently with cash, so we can encourage to sign up with stripe now
       }
     }
   

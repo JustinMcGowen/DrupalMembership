@@ -6,6 +6,7 @@ use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Drupal\Core\Routing\TrustedRedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Stripe\Stripe;
 use Stripe\Checkout\Session as CheckoutSession;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\membership\Service\StripeSetupService;  //custom service for initializing Stripe object based on our environment + keys
@@ -41,7 +42,7 @@ class MembershipController extends ControllerBase {
 
     foreach ($price_options as $price_id => $price_data) {
       $url = \Drupal\Core\Url::fromRoute('membership.create_checkout', ['price_id' => $price_id]);
-      $link = \Drupal\Core\Link::fromTextAndUrl(ucfirst($price_data['nickname']) . ' Membership ($' . number_format($price_data['amount'],2) . ')', $url)->toString();
+      $link = \Drupal\Core\Link::fromTextAndUrl(ucfirst($price_data['nickname']) . ' ($' . number_format($price_data['amount'],2) . ')', $url)->toString();
       $build[] = ['#markup' => '<p>' . $link . '</p>'];
     }
 
@@ -55,15 +56,42 @@ class MembershipController extends ControllerBase {
     }
     
     $this->stripeSetupService->init();
-//     Stripe::setApiKey(''); // Move to settings in production
-
+    $price = \Stripe\Price::retrieve($price_id);
+    $product = \Stripe\Product::retrieve($price->product);
+    
+    $custom_fields = [
+        [
+          'key' => 'acquisition',
+          'label' => ['type'=>'custom','custom' => 'How did you hear about us?',],
+          'type' => 'text',
+        ]
+    ];
+    if($product->metadata->additional_user_count){
+      for ($i = 0; $i < (int)$product->metadata->additional_user_count; $i++) {
+        $customFieldKey = 'additional_user_' . $i;
+        $custom_fields[] = [
+          'key' => $customFieldKey,
+          'label' => ['type'=>'custom','custom' => 'Additional Member Email:',],
+          'type' => 'text',
+          'optional' => true,
+        ];
+      }
+    }
+    
     $checkout_session = CheckoutSession::create([
       'mode' => 'subscription',
       'line_items' => [[
         'price' => $price_id,
         'quantity' => 1,
       ]],
+      'consent_collection' => [
+        'terms_of_service' => 'required',  
+      ],
+      'custom_fields' => $custom_fields,
       'customer_email' => $user->getEmail(),
+      'phone_number_collection' => [
+        'enabled' => true,
+      ],
       'subscription_data' => [
         'metadata' => [
           'drupal_user_id' => $user->id(),

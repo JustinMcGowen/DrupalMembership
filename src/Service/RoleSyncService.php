@@ -5,9 +5,13 @@ namespace Drupal\membership\Service;
 use Drupal\user\Entity\User;
 use Drupal\membership\Entity\MembershipPayment;
 use Drupal\Core\Datetime\DrupalDateTime;
+use Stripe\Stripe;
 
 class RoleSyncService {
 
+  // Takes one member (or null to check all members) and verifies if they have an active membership 
+  // if so, they will be added to the member role 
+  // if not, they will be removed from it 
   public function updateUserRoles($user_id = NULL) {
     $user_ids = [];
     
@@ -23,43 +27,98 @@ class RoleSyncService {
           ->accessCheck(FALSE)
           ->execute();
       }
+  
+      $config = \Drupal::config('membership.settings');
+      $stripe_config = \Drupal::config('stripe.settings');
+      $environment = $stripe_config->get('environment');
+      $apiKey = $stripe_config->get('apikey.' . $environment . '.secret');
+      Stripe::setApiKey($apiKey);
+      
+          
+      $parser = \Drupal::service('membership.price_role_mapping_parser');
+      $price_map = $parser->parse($config->get('price_role_map'));
     
+      $payments_manager = \Drupal::entityTypeManager()->getStorage('membership_payment');
       $now = \Drupal::time()->getRequestTime();
       foreach ($user_ids as $uid) {
         $user = User::load($uid);
-    
+            
         // Query valid (non-expired) MembershipPayment entities for this user.
-        $payment_ids = \Drupal::entityTypeManager()->getStorage('membership_payment')->getQuery()
+        $payment_ids = $payments_manager->getQuery()
           ->condition('status', 'succeeded')
           ->condition('paid_through', $now, '>=')
           ->condition('user_id', $uid)
           ->accessCheck(FALSE)
           ->execute();
+        $payments = $payments_manager->loadMultiple($payment_ids);
     
-        if (empty($payment_ids)) {
-          $this->removeMembershipRole($uid);
+        $roles_to_add = [];
+        $roles_to_remove = [];
+        foreach($price_map as $sub => $roles){
+          foreach($roles as $role){
+            if(!in_array($role, $roles_to_remove)){
+              $roles_to_remove[] = $role;
+            }
+          }
         }
-        else {
-          $this->addMembershipRole($uid);
+    
+        foreach($payments as $payment){
+          $subscription = \Stripe\Subscription::retrieve($payment->get('subscription_id')->value);
+          $price_id = $subscription->items->data[0]->price->id;
+          if (isset($price_map[$price_id])) {
+            foreach($price_map[$price_id] as $role){
+              if(!in_array($role, $roles_to_add)){
+                $roles_to_add[] = $role;
+              }
+              if(in_array($role, $roles_to_remove)){
+                $key = array_search($role, $roles_to_remove);
+                unset($roles_to_remove[$key]);
+              }
+            }
+          }
         }
+        
+        $this->removeMembershipRole($uid, $roles_to_remove);
+        $this->removeMembershipNewsletter($uid);
+        
+        $this->addMembershipRole($uid, $roles_to_add);
+        $this->addMembershipNewsletter($uid);
       }
   }
   
-  public function addMembershipRole($user_id) {
+  public function addMembershipRole($user_id, $roles = ['member']) {
     $user = User::load($user_id);
-    if (!$user->hasRole('member')) {
-      $user->addRole('member');
-      $user->save();
-      \Drupal::logger('membership')->notice('Added member role from user @uid', ['@uid' => $user->id()]);
+    foreach($roles as $role){
+      if (!$user->hasRole($role)) {
+        $user->addRole($role);
+        $user->save();
+        \Drupal::logger('membership')->notice('Added @role role from user @uid', ['@role' => $role, '@uid' => $user->id()]);
+      }  
     }
   }
 
-  public function removeMembershipRole($user_id) {
+  public function removeMembershipRole($user_id, $roles = ['member']) {
     $user = User::load($user_id);
-    if ($user->hasRole('member')) {
-      $user->removeRole('member');
-      $user->save();
-      \Drupal::logger('membership')->notice('Removed member role from user @uid', ['@uid' => $user->id()]);
+    foreach($roles as $role){
+      if ($user->hasRole($role)) {
+        $user->removeRole($role);
+        $user->save();
+        \Drupal::logger('membership')->notice('Removed @role role from user @uid', ['@role' => $role, '@uid' => $user->id()]);
+      }
     }
+  }
+  
+  // 'default' is our generic newsletter -> adding to 'members' newsletter will auto remove them
+  public function addMembershipNewsletter($user_id) {
+    $user = User::load($user_id);
+    $subscription_manager = \Drupal::service('simplenews.subscription_manager');
+    $subscription_manager->subscribe($user->getEmail(), 'members');
+    $subscription_manager->unsubscribe($user->getEmail(), 'default');
+  }
+  
+  public function removeMembershipNewsletter($user_id) {
+    $user = User::load($user_id);
+    $subscription_manager = \Drupal::service('simplenews.subscription_manager');
+    $subscription_manager->unsubscribe($user->getEmail(), 'members');
   }
 }

@@ -166,13 +166,13 @@ class Payment extends ContentEntityBase {
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
       
-    $fields['payment_intent_id'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Stripe payment intent ID'))
+    $fields['invoice_id'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Stripe invoice ID'))
       ->setSettings(['max_length' => 128])
       ->setDefaultValue('')
       ->setDisplayOptions('form', ['type' => 'string_textfield', 'weight' => 11])
       ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayConfigurable('view', TRUE);
+      ->setDisplayConfigurable('view', TRUE);      
 
     // Standard created/changed fields.
     $fields['created'] = BaseFieldDefinition::create('created')

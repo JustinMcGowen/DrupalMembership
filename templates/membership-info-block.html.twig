@@ -2,7 +2,7 @@
 <div class="membership-block {{ status }}">
   {% if membership_status == 'active' %}
     <div class="membership-header">
-      <strong>Membership: active</strong>
+      <strong>Membership: <span class="valid">active</span></strong>
       <div class="membership-links">
         <a href="/update" style="display:none;">Update Billing</a>
         <a href="/cancel" style="display:none;">Cancel</a>
@@ -31,11 +31,19 @@
     <div class="membership-header">
       <strong>Membership: <span class="expired">expired</span></strong>
       <div class="membership-links">
-        <a href="/update" style="display:none;">Update Billing</a>
-        <a href="/cancel" style="display:none;">Cancel</a>
+        
       </div>
     </div>
-    <p>Your membership expired on <strong>{{ paid_through }}</strong>. Please update your billing method to renew your membership for this year or reach out to an officer to cancel your membership.</p>
+    <p>Your membership expired on <strong>{{ paid_through }}</strong>. Please check your email for instructions to renew or reach out to an officer to cancel your membership.</p>
+
+  {% elseif membership_status == 'cash_expired' %}
+    <div class="membership-header">
+      <strong>Membership: <span class="expired">expired</span></strong>
+      <div class="membership-links">
+        <a href="/membership/subscribe">Renew Online</a>
+      </div>
+    </div>
+    <p>Your membership expired on <strong>{{ paid_through }}</strong>. Please pay dues OR subscribe online for easy billing.</p>
 
   {% endif %}
 </div>
