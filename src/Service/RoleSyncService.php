@@ -79,10 +79,14 @@ class RoleSyncService {
         }
         
         $this->removeMembershipRole($uid, $roles_to_remove);
-        $this->removeMembershipNewsletter($uid);
         
         $this->addMembershipRole($uid, $roles_to_add);
-        $this->addMembershipNewsletter($uid);
+        if (empty($payment_ids)) {
+          $this->removeMembershipNewsletter($uid);
+        }
+        else {
+          $this->addMembershipNewsletter($uid);
+        }
       }
   }
   
