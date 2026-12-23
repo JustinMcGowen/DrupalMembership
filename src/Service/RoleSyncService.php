@@ -39,7 +39,7 @@ class RoleSyncService {
       $price_map = $parser->parse($config->get('price_role_map'));
     
       $payments_manager = \Drupal::entityTypeManager()->getStorage('membership_payment');
-      $now = \Drupal::time()->getRequestTime();
+      $now = DrupalDateTime::createFromTimestamp( \Drupal::time()->getRequestTime() );
       foreach ($user_ids as $uid) {
         $user = User::load($uid);
             
@@ -62,19 +62,30 @@ class RoleSyncService {
           }
         }
     
+        // for every payment the user has, add the role of the payment to roles to add
         foreach($payments as $payment){
-          $subscription = \Stripe\Subscription::retrieve($payment->get('subscription_id')->value);
-          $price_id = $subscription->items->data[0]->price->id;
-          if (isset($price_map[$price_id])) {
-            foreach($price_map[$price_id] as $role){
-              if(!in_array($role, $roles_to_add)){
-                $roles_to_add[] = $role;
+          if($payment->get('subscription_id')->value){
+              $subscription = \Stripe\Subscription::retrieve($payment->get('subscription_id')->value);
+              $price_id = $subscription->items->data[0]->price->id;
+              if (isset($price_map[$price_id])) {
+                foreach($price_map[$price_id] as $role){
+                  if(!in_array($role, $roles_to_add)){
+                    $roles_to_add[] = $role;
+                  }
+                  if(in_array($role, $roles_to_remove)){
+                    $key = array_search($role, $roles_to_remove);
+                    unset($roles_to_remove[$key]);
+                  }
+                }
               }
-              if(in_array($role, $roles_to_remove)){
-                $key = array_search($role, $roles_to_remove);
+          }else{ //override for cash payments and such (BIC)
+              if(!in_array('member', $roles_to_add)){
+                $roles_to_add[] = 'member';
+              }
+              if(in_array('member', $roles_to_remove)){
+                $key = array_search('member', $roles_to_remove);
                 unset($roles_to_remove[$key]);
               }
-            }
           }
         }
         
@@ -124,5 +135,6 @@ class RoleSyncService {
     $user = User::load($user_id);
     $subscription_manager = \Drupal::service('simplenews.subscription_manager');
     $subscription_manager->unsubscribe($user->getEmail(), 'members');
+    $subscription_manager->subscribe($user->getEmail(), 'default');
   }
 }
