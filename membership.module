@@ -1,6 +1,7 @@
 <?php
 
 use Drupal\Component\Render\PlainTextOutput;
+use Drupal\Core\Mail\MailFormatHelper;
 
 function membership_cron() {
   try {
@@ -79,5 +80,5 @@ function membership_mail($key, &$message, $params) {
     $build['#' . $name] = $value;
   }
   $message['subject'] = PlainTextOutput::renderFromHtml($subject);
-  $message['body'][] = \Drupal::service('renderer')->renderInIsolation($build);
+  $message['body'][] = MailFormatHelper::htmlToText((string) \Drupal::service('renderer')->renderInIsolation($build));
 }
