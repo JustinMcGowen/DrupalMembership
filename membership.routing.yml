@@ -22,6 +22,8 @@ membership.subscribe:
     _title: 'Subscribe to Membership'
   requirements:
     _permission: 'access content'
+  options:
+    no_cache: 'TRUE'
 
 membership.create_checkout:
   path: '/membership/create-checkout/{price_id}'
@@ -29,6 +31,8 @@ membership.create_checkout:
     _controller: '\Drupal\membership\Controller\MembershipController::createCheckout'
   requirements:
     _permission: 'access content'
+  options:
+    no_cache: 'TRUE'
     
 membership.success:
   path: '/membership/success'
