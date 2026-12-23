@@ -1,5 +1,7 @@
 <?php
 
+use Drupal\Component\Render\PlainTextOutput;
+
 function membership_cron() {
   try {
     \Drupal::service('membership.role_sync')->updateUserRoles();
@@ -24,5 +26,58 @@ function membership_theme($existing, $type, $theme, $path) {
         'attached' => NULL,
       ],
     ],
+    'membership_email_welcome' => [
+      'variables' => [
+        'name' => NULL,
+        'site_name' => NULL,
+        'paid_through' => NULL,
+        'recurring' => FALSE,
+      ],
+    ],
+    'membership_email_stripe_renew' => [
+      'variables' => [
+        'name' => NULL,
+        'amount' => NULL,
+      ],
+    ],
+    'membership_email_stripe_fail' => [
+      'variables' => [
+        'name' => NULL,
+        'site_name' => NULL,
+        'amount' => NULL,
+        'paid_through' => NULL,
+        'invoice_url' => NULL,
+      ],
+    ],
+    'membership_email_cash_lapse' => [
+      'variables' => [
+        'name' => NULL,
+      ],
+    ],
   ];
+}
+
+/**
+ * Implements hook_mail().
+ */
+function membership_mail($key, &$message, $params) {
+  $options = ['langcode' => $message['langcode']];
+  $site = ['@site' => \Drupal::config('system.site')->get('name')];
+  $subject = match ($key) {
+    'welcome' => t('Welcome to @site', $site, $options),
+    'stripe_renew' => t('Your @site membership has renewed', $site, $options),
+    'stripe_fail' => t("Action needed: your @site membership payment didn't go through", $site, $options),
+    'cash_lapse' => t('Your @site membership has expired', $site, $options),
+    default => NULL,
+  };
+  if ($subject === NULL) {
+    return;
+  }
+
+  $build = ['#theme' => 'membership_email_' . $key];
+  foreach ($params as $name => $value) {
+    $build['#' . $name] = $value;
+  }
+  $message['subject'] = PlainTextOutput::renderFromHtml($subject);
+  $message['body'][] = \Drupal::service('renderer')->renderInIsolation($build);
 }

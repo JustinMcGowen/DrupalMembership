@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * Welcome: the member's only successful payment, still valid.
+ *
+ * Variables: name, site_name, paid_through, recurring
+ */
+#}
+{% set club = site_name|default('Bozeman Investor Club') %}
+<p>Hi {{ name }},</p>
+
+<p>Welcome to {{ club }}! Thank you for being a valued member and supporting with your time and dues; we are all able to do more together. Your membership is active and paid through {{ paid_through }}.</p>
+
+<p>As a member you can:</p>
+<ul>
+  <li>Attend our meetings</li>
+  <li>Access members only content on the website</li>
+  <li>Take part in our internal deals marketplace</li>
+  <li>Build community with other members</li>
+</ul>
+
+<p>We've also added you to the members' mailing list, so you'll hear about meetings and deals as they come up.</p>
+
+{% if recurring %}
+  <p>Your membership renews automatically each year. We'll email you when it does.</p>
+{% else %}
+  <p>Your membership doesn't renew automatically. When it's time to renew, you can pay your dues to an officer again or subscribe online for automatic billing.</p>
+{% endif %}

@@ -117,7 +117,8 @@ class StripeWebhookController extends ControllerBase {
       foreach($payments as $payment){
         $payment->set('status', $invoice->status == 'paid' ? 'succeeded' : 'failed');
         $payment->save();
-        \Drupal::service('membership.role_sync')->updateUserRoles($payment->get('user_id')->value);
+        // \Drupal::service('membership.role_sync')->updateUserRoles($payment->get('user_id')->value);
+        \Drupal::service('membership.role_sync')->updateUserRoles($payment->get('user_id')->target_id);
       }
       if(!empty($invoice_payment_ids)){
         return; //we've updated our invoices to be paid, so we can conclude this function

@@ -6,3 +6,6 @@ services:
     class: Drupal\membership\Service\RoleSyncService
   membership.price_role_mapping_parser:
     class: Drupal\membership\Service\PriceRoleMappingParser
+  membership.mailer:
+    class: Drupal\membership\Service\MembershipMailService
+    arguments: ['@entity_type.manager', '@user.data', '@state', '@lock', '@plugin.manager.mail', '@config.factory', '@datetime.time', '@logger.factory', '@membership.stripe_service']

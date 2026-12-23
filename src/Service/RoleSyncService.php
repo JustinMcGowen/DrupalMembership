@@ -98,6 +98,13 @@ class RoleSyncService {
         else {
           $this->addMembershipNewsletter($uid);
         }
+
+        try {
+          \Drupal::service('membership.mailer')->notify($uid);
+        }
+        catch (\Exception $e) {
+          \Drupal::logger('membership')->error('Membership email failed for user @uid: @message', ['@uid' => $uid, '@message' => $e->getMessage()]);
+        }
       }
   }
   

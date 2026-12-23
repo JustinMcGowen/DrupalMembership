@@ -1,0 +1,22 @@
+{#
+/**
+ * @file
+ * Stripe Fail: the latest payment failed and nothing else is valid.
+ *
+ * Variables: name, site_name, amount, paid_through, invoice_url
+ * No subscribe link: subscribing again would start a second subscription.
+ */
+#}
+{% set club = site_name|default('Bozeman Investor Club') %}
+<p>Hi {{ name }},</p>
+
+<p>We couldn't process your latest {{ club }} membership payment{% if amount %} of {{ amount }}{% endif %}. This usually happens when a card expires or is replaced.</p>
+
+<p>{% if paid_through %}Your membership ended on {{ paid_through }}, and your{% else %}Your{% endif %} member access is paused until the payment goes through.</p>
+
+{% if invoice_url %}
+  <p>You can pay the outstanding invoice with a current card here:<br>{{ invoice_url }}</p>
+  <p>If you'd rather pay another way, or want to cancel your membership, reach out to an officer.</p>
+{% else %}
+  <p>To update your payment, pay another way or cancel your membership, reach out to an officer.</p>
+{% endif %}

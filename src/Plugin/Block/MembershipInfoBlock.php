@@ -27,6 +27,7 @@ class MembershipInfoBlock extends BlockBase {
     // Load the latest payment.
     $payment_ids = \Drupal::entityQuery('membership_payment')
       ->condition('user_id', $current_user->id())
+      ->condition('status', 'succeeded')
       ->sort('payment_timestamp', 'DESC')
       ->accessCheck(FALSE)
       ->range(0, 1)
@@ -36,6 +37,7 @@ class MembershipInfoBlock extends BlockBase {
     $membership_status = 'none';
     $product_type = NULL;
     $paid_through = NULL;
+    $next_payment_date = NULL;
   
     if ($latest_payment) {
       $paid_through = $latest_payment->get('paid_through')->value;
@@ -50,7 +52,7 @@ class MembershipInfoBlock extends BlockBase {
   
       if ($paid_through_date >= $today) {
         $membership_status = 'active';
-      } elseif ($latest_payment->get('method')->value == 'stripe'){
+      } elseif ($latest_payment->get('subscription_id')->value){
         $membership_status = 'expired';
       } else {
         $membership_status = 'cash_expired'; //user paid most recently with cash, so we can encourage to sign up with stripe now
